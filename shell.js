@@ -123,37 +123,33 @@ function autocomplete() {
 
 // ── BANNER ────────────────────────────────────────
 function writeBanner() {
+  // Full ASCII art on ALL devices — this IS the experience
+  const lines = [
+    '', `${A.gold} ██████╗  █████╗ ██████╗ ██╗  ██╗███████╗ ██████╗ ██╗${A.r}`,
+    `${A.gold} ██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔═══██╗██║${A.r}`,
+    `${A.dg} ██║  ██║███████║██████╔╝█████╔╝ ███████╗██║   ██║██║${A.r}`,
+    `${A.dg} ██║  ██║██╔══██║██╔══██╗██╔═██╗ ╚════██║██║   ██║██║${A.r}`,
+    `${A.gold} ██████╔╝██║  ██║██║  ██║██║  ██╗███████║╚██████╔╝███████╗${A.r}`,
+    `${A.gold} ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚══════╝${A.r}`,
+    '',
+    `${A.dim} ╔════════════════════════════════════════════════════════╗${A.r}`,
+    `${A.dim} ║${A.r} ${A.white}DARKSOL TERMINAL${A.r}${A.dim} — Ghost in the machine with teeth${A.r}${A.dim}  ║${A.r}`,
+    `${A.dim} ║${A.r}${A.dim} v0.4.2 web                                          ${A.r}${A.gold}🌑${A.r}${A.dim} ║${A.r}`,
+    `${A.dim} ╚════════════════════════════════════════════════════════╝${A.r}`,
+    '',
+    `${A.dim} All services. One terminal. Zero trust required.${A.r}`,
+    '',
+  ];
+  lines.forEach(l => wl(l));
+
   if (isMobile) {
-    // Compact banner for mobile
-    const lines = [
-      '',
-      `${A.gold}  🌑 DARKSOL TERMINAL${A.r} ${A.dim}v0.4.2${A.r}`,
-      `${A.dim}  ─────────────────────────${A.r}`,
-      `${A.dim}  Ghost in the machine with teeth${A.r}`,
-      '',
-      `${A.dim}  Type ${A.gold}help${A.dim} for commands${A.r}`,
-      '',
-    ];
-    lines.forEach(l => wl(l));
+    wl(`${A.dim} Best experienced on desktop.${A.r}`);
+    wl(`${A.dim} Type ${A.gold}help${A.dim} to explore features.${A.r}`);
   } else {
-    // Full ASCII banner for desktop
-    const lines = [
-      '', `${A.gold}  ██████╗  █████╗ ██████╗ ██╗  ██╗███████╗ ██████╗ ██╗     ${A.r}`,
-      `${A.gold}  ██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔═══██╗██║     ${A.r}`,
-      `${A.dg}  ██║  ██║███████║██████╔╝█████╔╝ ███████╗██║   ██║██║     ${A.r}`,
-      `${A.dg}  ██║  ██║██╔══██║██╔══██╗██╔═██╗ ╚════██║██║   ██║██║     ${A.r}`,
-      `${A.gold}  ██████╔╝██║  ██║██║  ██║██║  ██╗███████║╚██████╔╝███████╗${A.r}`,
-      `${A.gold}  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚══════╝${A.r}`,
-      '', `${A.dim}  ╔══════════════════════════════════════════════════════════╗${A.r}`,
-      `${A.dim}  ║${A.r} ${A.gold}${A.white} DARKSOL TERMINAL${A.r}${A.dim}  —  ${A.r}${A.dim}Ghost in the machine with teeth${A.r}${A.dim}  ║${A.r}`,
-      `${A.dim}  ║${A.r}${A.dim}  v0.4.2 web                                           ${A.r}${A.gold}🌑${A.r}${A.dim} ║${A.r}`,
-      `${A.dim}  ╚══════════════════════════════════════════════════════════╝${A.r}`,
-      '', `${A.dim}  All services. One terminal. Zero trust required.${A.r}`,
-      '', `${A.dim}  Type ${A.gold}help${A.dim} for commands. Tab to autocomplete.${A.r}`,
-      `${A.dim}  Full CLI: ${A.blue}npm i -g @darksol/terminal${A.r}`, '',
-    ];
-    lines.forEach(l => wl(l));
+    wl(`${A.dim} Type ${A.gold}help${A.dim} for commands. Tab to autocomplete.${A.r}`);
+    wl(`${A.dim} Full CLI: ${A.blue}npm i -g @darksol/terminal${A.r}`);
   }
+  wl('');
 }
 
 // ── COMMAND ROUTER ────────────────────────────────
@@ -167,19 +163,29 @@ async function runCommand(input) {
       case 'help': showHelp(); break;
       case 'clear': case 'cls': term.clear(); break;
       case 'banner': writeBanner(); break;
-      case 'install': wl(''); wl(`  ${A.gold}npm i -g @darksol/terminal${A.r}`); wl(`  ${A.dim}Full CLI with wallet, trading, AI, agent signer & more${A.r}`); wl(''); break;
+      case 'install': showInstall(); break;
       case 'about': showAbout(); break;
-      case 'price': await cmdPrice(args); break;
-      case 'watch': await cmdWatch(args); break;
-      case 'gas': await cmdGas(args); break;
-      case 'market': await cmdMarket(args); break;
-      case 'oracle': await cmdService('https://acp.darksol.net/oracle', 'ORACLE'); break;
-      case 'casino': await cmdService('https://casino.darksol.net', 'CASINO'); break;
-      case 'facilitator': await cmdService('https://facilitator.darksol.net', 'FACILITATOR'); break;
-      case 'wallet': wl(''); wl(`  ${A.dim}Wallet management requires the full CLI:${A.r}`); wl(`  ${A.gold}npm i -g @darksol/terminal${A.r}`); wl(`  ${A.dim}then: darksol wallet create${A.r}`); wl(''); break;
-      case 'mail': wl(''); wl(`  ${A.dim}AgentMail requires the full CLI:${A.r}`); wl(`  ${A.gold}npm i -g @darksol/terminal${A.r}`); wl(`  ${A.dim}then: darksol mail setup${A.r}`); wl(''); break;
+      case 'price': isMobile ? mobileFeature('price', 'Check live token prices from DexScreener', 'darksol price ETH AERO VIRTUAL') : await cmdPrice(args); break;
+      case 'watch': isMobile ? mobileFeature('watch', 'Live price monitoring with alerts — tracks a token in real time, alerts when price crosses your thresholds', 'darksol watch AERO --above 2.0 --below 1.0') : await cmdWatch(args); break;
+      case 'gas': isMobile ? mobileFeature('gas', 'Current gas prices and estimated costs for ETH transfers, swaps, deploys across Base, Ethereum, Arbitrum, Optimism, Polygon', 'darksol gas base') : await cmdGas(args); break;
+      case 'market': isMobile ? mobileFeature('market', 'Deep market data — price, volume, liquidity, chain, DEX, pair info via DexScreener', 'darksol market ETH') : await cmdMarket(args); break;
+      case 'oracle': isMobile ? mobileFeature('oracle', 'On-chain verifiable randomness — coin flips, dice rolls, random numbers, shuffles with cryptographic proof', 'darksol oracle flip / dice / number') : await cmdService('https://acp.darksol.net/oracle', 'ORACLE'); break;
+      case 'casino': isMobile ? mobileFeature('casino', 'The Clawsino — on-chain betting with provably fair RNG. Coin flip, dice, roulette, more', 'darksol casino bet coinflip --choice heads') : await cmdService('https://casino.darksol.net', 'CASINO'); break;
+      case 'facilitator': isMobile ? mobileFeature('facilitator', 'Free x402 payment facilitator — verifies and settles EIP-3009 micropayments on Base and Polygon. Zero fees, gas covered by DARKSOL', 'darksol facilitator status') : await cmdService('https://facilitator.darksol.net', 'FACILITATOR'); break;
+      case 'wallet': mobileFeature('wallet', 'Create and manage EVM wallets — AES-256-GCM encrypted keys, multi-chain balances, portfolio view across 5 chains, transaction history', 'darksol wallet create / portfolio / history'); break;
+      case 'trade': case 'swap': case 'snipe': case 'dca': mobileFeature('trading', 'Swap tokens via Uniswap V3, snipe new tokens via V2, set up dollar-cost averaging schedules — all with slippage protection', 'darksol trade swap / snipe / dca'); break;
+      case 'mail': mobileFeature('mail', 'AgentMail — email for AI agents. Create inboxes, send/receive/reply/forward, manage threads. Full email in the terminal', 'darksol mail create / send / inbox'); break;
+      case 'ai': case 'chat': mobileFeature('ai', 'LLM-powered AI assistant — natural language trading ("swap 0.1 ETH for USDC"), market analysis, chat. Supports OpenAI, Anthropic, OpenRouter, Ollama', 'darksol ai chat / execute'); break;
+      case 'agent': mobileFeature('agent', 'Secure agent signer — PK-isolated HTTP proxy for autonomous transaction signing with spending limits, contract allowlists, and audit logging', 'darksol agent start'); break;
+      case 'keys': mobileFeature('keys', 'Encrypted API key vault — AES-256-GCM. Store keys for LLM providers, data APIs, RPCs, AgentMail. Environment variable fallback', 'darksol keys add / list'); break;
+      case 'script': case 'scripts': mobileFeature('scripts', 'Execution scripts — 7 pre-built strategy templates for automated trading workflows, scheduled buys, portfolio rebalancing', 'darksol script list / run'); break;
+      case 'cards': mobileFeature('cards', 'Prepaid Visa/Mastercard cards — order crypto-funded prepaid cards from multiple providers', 'darksol cards catalog / order'); break;
+      case 'builders': mobileFeature('builders', 'ERC-8021 builder code directory — leaderboard, lookups, and feed for on-chain builder attribution', 'darksol builders leaderboard'); break;
+      case 'skills': mobileFeature('skills', 'Agent skill directory — discover, install, and manage skills that extend terminal capabilities', 'darksol skills list / install'); break;
+      case 'serve': mobileFeature('serve', 'Web shell — launches this exact terminal UI locally in your browser with full backend access (wallet, trading, AI, everything)', 'darksol serve --port 3000'); break;
+      case 'setup': mobileFeature('setup', 'Interactive setup wizard — walks through LLM provider selection, wallet creation, chain config, API keys with OAuth PKCE flows', 'darksol setup'); break;
       case 'config': showConfig(); break;
-      case 'exit': case 'quit': wl(''); wl(`  ${A.dim}This is a web terminal — close the tab to exit.${A.r}`); wl(''); break;
+      case 'exit': case 'quit': wl(''); wl(`  ${A.dim}Close the tab to exit.${A.r}`); wl(''); break;
       default: wl(''); wl(`  ${A.red}✗ Unknown: ${input}${A.r}`); wl(`  ${A.dim}Type ${A.gold}help${A.dim} for commands${A.r}`); wl('');
     }
   } catch (err) {
@@ -191,31 +197,107 @@ async function runCommand(input) {
 }
 
 // ── HELP ──────────────────────────────────────────
+function mobileFeature(name, description, usage) {
+  wl('');
+  wl(`${A.gold}  ◆ ${name.toUpperCase()}${A.r}`);
+  wl(`${A.dim}  ${'─'.repeat(36)}${A.r}`);
+  wl('');
+  // Word-wrap description for mobile
+  const words = description.split(' ');
+  let line = '  ';
+  words.forEach(word => {
+    if ((line + word).length > 44) { wl(`${A.white}${line}${A.r}`); line = '  '; }
+    line += word + ' ';
+  });
+  if (line.trim()) wl(`${A.white}${line}${A.r}`);
+  wl('');
+  wl(`  ${A.dim}Usage:${A.r}`);
+  wl(`  ${A.green}${usage}${A.r}`);
+  wl('');
+  wl(`  ${A.dim}─────────────────────────${A.r}`);
+  wl(`  ${A.gold}npm i -g @darksol/terminal${A.r}`);
+  wl(`  ${A.dim}Best on desktop 🖥️${A.r}`);
+  wl('');
+}
+
+function showInstall() {
+  wl('');
+  wl(`${A.gold}  ◆ INSTALL${A.r}`);
+  wl(`${A.dim}  ${'─'.repeat(36)}${A.r}`);
+  wl('');
+  wl(`  ${A.white}npm i -g @darksol/terminal${A.r}`);
+  wl('');
+  wl(`  ${A.dim}Then run:${A.r} ${A.green}darksol${A.r}`);
+  wl('');
+  wl(`  ${A.dim}Includes:${A.r}`);
+  wl(`  ${A.green}•${A.r} Wallet management (encrypted)`);
+  wl(`  ${A.green}•${A.r} Token swaps & trading`);
+  wl(`  ${A.green}•${A.r} AI assistant (multi-provider)`);
+  wl(`  ${A.green}•${A.r} AgentMail (email for agents)`);
+  wl(`  ${A.green}•${A.r} Secure agent signer`);
+  wl(`  ${A.green}•${A.r} Price watch & gas estimates`);
+  wl(`  ${A.green}•${A.r} Oracle, casino, cards & more`);
+  wl('');
+  wl(`  ${A.blue}npmjs.com/package/@darksol/terminal${A.r}`);
+  wl('');
+}
+
 function showHelp() {
-  const cmds = [
-    ['price <token>', 'Price check'],
-    ['watch <token>', 'Live monitor'],
-    ['gas [chain]', 'Gas estimates'],
-    ['market <token>', 'Token data'],
-    ['oracle', 'Oracle status'],
-    ['casino', 'Casino status'],
-    ['facilitator', 'Facilitator'],
-    ['install', 'Install CLI'],
-    ['about', 'About'],
-    ['clear', 'Clear'],
-    ['help', 'Help'],
-  ];
-  const pad = isMobile ? 16 : 22;
   wl('');
   wl(`${A.gold}  ◆ COMMANDS${A.r}`);
-  wl(`${A.dim}  ${'─'.repeat(isMobile ? 30 : 50)}${A.r}`);
-  cmds.forEach(([c, d]) => wl(`  ${A.green}${c.padEnd(pad)}${A.r}${A.dim}${d}${A.r}`));
-  wl('');
-  if (!isMobile) {
+  wl(`${A.dim}  ${'─'.repeat(isMobile ? 36 : 50)}${A.r}`);
+
+  if (isMobile) {
+    // Show everything — tap any command to learn about it
+    const cmds = [
+      ['price', 'Live token prices'],
+      ['watch', 'Price monitoring'],
+      ['gas', 'Gas costs'],
+      ['market', 'Market data'],
+      ['wallet', 'Wallet mgmt'],
+      ['trade', 'Swap & snipe'],
+      ['dca', 'Dollar-cost avg'],
+      ['ai', 'AI assistant'],
+      ['mail', 'Agent email'],
+      ['agent', 'Agent signer'],
+      ['keys', 'API key vault'],
+      ['oracle', 'Random oracle'],
+      ['casino', 'On-chain bets'],
+      ['cards', 'Prepaid cards'],
+      ['facilitator', 'x402 payments'],
+      ['builders', 'Builder codes'],
+      ['scripts', 'Auto strategies'],
+      ['skills', 'Skill directory'],
+      ['serve', 'Web shell'],
+      ['setup', 'Setup wizard'],
+      ['install', 'Install CLI'],
+      ['about', 'About DARKSOL'],
+      ['clear', 'Clear screen'],
+    ];
+    cmds.forEach(([c, d]) => wl(`  ${A.green}${c.padEnd(14)}${A.r}${A.dim}${d}${A.r}`));
+    wl('');
+    wl(`${A.dim}  Type any command to learn more.${A.r}`);
+  } else {
+    const cmds = [
+      ['price <token...>', 'Quick price check (DexScreener)'],
+      ['watch <token>', 'Live price monitor (5 ticks)'],
+      ['gas [chain]', 'Gas prices & cost estimates'],
+      ['market <token>', 'Token market data'],
+      ['oracle', 'DARKSOL Oracle status'],
+      ['casino', 'DARKSOL Casino status'],
+      ['facilitator', 'x402 Facilitator status'],
+      ['install', 'How to install the full CLI'],
+      ['about', 'About DARKSOL'],
+      ['banner', 'Show banner'],
+      ['clear', 'Clear screen'],
+      ['help', 'This message'],
+    ];
+    cmds.forEach(([c, d]) => wl(`  ${A.green}${c.padEnd(22)}${A.r}${A.dim}${d}${A.r}`));
+    wl('');
     wl(`${A.dim}  Full features (wallet, trading, AI, mail):${A.r}`);
     wl(`  ${A.gold}npm i -g @darksol/terminal${A.r}`);
-    wl('');
   }
+  wl('');
 }
 
 function showAbout() {
