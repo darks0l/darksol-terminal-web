@@ -21,6 +21,7 @@ const COMMANDS = [
 ];
 
 let term, currentLine = '', history = [], histIdx = -1;
+const isMobile = /Android|iPhone|iPad|iPod|webOS/i.test(navigator.userAgent) || window.innerWidth < 600;
 
 // ── BOOT ──────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -34,7 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
       brightBlue: '#7cb3ff', brightWhite: '#ffffff',
     },
     fontFamily: "'JetBrains Mono','Fira Code','Cascadia Code','Consolas',monospace",
-    fontSize: 14, lineHeight: 1.3, cursorBlink: true, cursorStyle: 'bar',
+    fontSize: isMobile ? 11 : 14,
+    lineHeight: isMobile ? 1.2 : 1.3,
+    cursorBlink: true, cursorStyle: 'bar',
     scrollback: 5000, bellStyle: 'none',
   });
 
@@ -72,6 +75,33 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   term.onData((data) => { if (data.length > 1 && !data.startsWith('\x1b')) { const clean = data.replace(/[\r\n]/g, ''); currentLine += clean; w(clean); } });
+
+  // Mobile input bar
+  const mobileInput = document.getElementById('mobile-cmd');
+  if (mobileInput) {
+    mobileInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const cmd = mobileInput.value.trim();
+        mobileInput.value = '';
+        if (cmd) {
+          // Show what they typed in the terminal
+          w(cmd + '\r\n');
+          history.unshift(cmd);
+          if (history.length > 50) history.pop();
+          currentLine = '';
+          runCommand(cmd);
+        }
+      }
+    });
+
+    // On mobile, tap terminal area to focus the input
+    if (isMobile) {
+      document.getElementById('terminal-container').addEventListener('click', () => {
+        mobileInput.focus();
+      });
+    }
+  }
+
   term.focus();
 });
 
@@ -93,22 +123,37 @@ function autocomplete() {
 
 // ── BANNER ────────────────────────────────────────
 function writeBanner() {
-  const lines = [
-    '', `${A.gold}  ██████╗  █████╗ ██████╗ ██╗  ██╗███████╗ ██████╗ ██╗     ${A.r}`,
-    `${A.gold}  ██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔═══██╗██║     ${A.r}`,
-    `${A.dg}  ██║  ██║███████║██████╔╝█████╔╝ ███████╗██║   ██║██║     ${A.r}`,
-    `${A.dg}  ██║  ██║██╔══██║██╔══██╗██╔═██╗ ╚════██║██║   ██║██║     ${A.r}`,
-    `${A.gold}  ██████╔╝██║  ██║██║  ██║██║  ██╗███████║╚██████╔╝███████╗${A.r}`,
-    `${A.gold}  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚══════╝${A.r}`,
-    '', `${A.dim}  ╔══════════════════════════════════════════════════════════╗${A.r}`,
-    `${A.dim}  ║${A.r} ${A.gold}${A.white} DARKSOL TERMINAL${A.r}${A.dim}  —  ${A.r}${A.dim}Ghost in the machine with teeth${A.r}${A.dim}  ║${A.r}`,
-    `${A.dim}  ║${A.r}${A.dim}  v0.4.2 web                                           ${A.r}${A.gold}🌑${A.r}${A.dim} ║${A.r}`,
-    `${A.dim}  ╚══════════════════════════════════════════════════════════╝${A.r}`,
-    '', `${A.dim}  All services. One terminal. Zero trust required.${A.r}`,
-    '', `${A.dim}  Type ${A.gold}help${A.dim} for commands. Tab to autocomplete.${A.r}`,
-    `${A.dim}  Full CLI: ${A.blue}npm i -g @darksol/terminal${A.r}`, '',
-  ];
-  lines.forEach(l => wl(l));
+  if (isMobile) {
+    // Compact banner for mobile
+    const lines = [
+      '',
+      `${A.gold}  🌑 DARKSOL TERMINAL${A.r} ${A.dim}v0.4.2${A.r}`,
+      `${A.dim}  ─────────────────────────${A.r}`,
+      `${A.dim}  Ghost in the machine with teeth${A.r}`,
+      '',
+      `${A.dim}  Type ${A.gold}help${A.dim} for commands${A.r}`,
+      '',
+    ];
+    lines.forEach(l => wl(l));
+  } else {
+    // Full ASCII banner for desktop
+    const lines = [
+      '', `${A.gold}  ██████╗  █████╗ ██████╗ ██╗  ██╗███████╗ ██████╗ ██╗     ${A.r}`,
+      `${A.gold}  ██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔═══██╗██║     ${A.r}`,
+      `${A.dg}  ██║  ██║███████║██████╔╝█████╔╝ ███████╗██║   ██║██║     ${A.r}`,
+      `${A.dg}  ██║  ██║██╔══██║██╔══██╗██╔═██╗ ╚════██║██║   ██║██║     ${A.r}`,
+      `${A.gold}  ██████╔╝██║  ██║██║  ██║██║  ██╗███████║╚██████╔╝███████╗${A.r}`,
+      `${A.gold}  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚══════╝${A.r}`,
+      '', `${A.dim}  ╔══════════════════════════════════════════════════════════╗${A.r}`,
+      `${A.dim}  ║${A.r} ${A.gold}${A.white} DARKSOL TERMINAL${A.r}${A.dim}  —  ${A.r}${A.dim}Ghost in the machine with teeth${A.r}${A.dim}  ║${A.r}`,
+      `${A.dim}  ║${A.r}${A.dim}  v0.4.2 web                                           ${A.r}${A.gold}🌑${A.r}${A.dim} ║${A.r}`,
+      `${A.dim}  ╚══════════════════════════════════════════════════════════╝${A.r}`,
+      '', `${A.dim}  All services. One terminal. Zero trust required.${A.r}`,
+      '', `${A.dim}  Type ${A.gold}help${A.dim} for commands. Tab to autocomplete.${A.r}`,
+      `${A.dim}  Full CLI: ${A.blue}npm i -g @darksol/terminal${A.r}`, '',
+    ];
+    lines.forEach(l => wl(l));
+  }
 }
 
 // ── COMMAND ROUTER ────────────────────────────────
@@ -148,27 +193,29 @@ async function runCommand(input) {
 // ── HELP ──────────────────────────────────────────
 function showHelp() {
   const cmds = [
-    ['price <token...>', 'Quick price check (DexScreener)'],
-    ['watch <token>', 'Live price monitor (5 ticks)'],
-    ['gas [chain]', 'Gas prices & cost estimates'],
-    ['market <token>', 'Token market data'],
-    ['oracle', 'DARKSOL Oracle status'],
-    ['casino', 'DARKSOL Casino status'],
-    ['facilitator', 'x402 Facilitator status'],
-    ['install', 'How to install the full CLI'],
-    ['about', 'About DARKSOL'],
-    ['banner', 'Show banner'],
-    ['clear', 'Clear screen'],
-    ['help', 'This message'],
+    ['price <token>', 'Price check'],
+    ['watch <token>', 'Live monitor'],
+    ['gas [chain]', 'Gas estimates'],
+    ['market <token>', 'Token data'],
+    ['oracle', 'Oracle status'],
+    ['casino', 'Casino status'],
+    ['facilitator', 'Facilitator'],
+    ['install', 'Install CLI'],
+    ['about', 'About'],
+    ['clear', 'Clear'],
+    ['help', 'Help'],
   ];
+  const pad = isMobile ? 16 : 22;
   wl('');
   wl(`${A.gold}  ◆ COMMANDS${A.r}`);
-  wl(`${A.dim}  ${'─'.repeat(50)}${A.r}`);
-  cmds.forEach(([c, d]) => wl(`  ${A.green}${c.padEnd(22)}${A.r}${A.dim}${d}${A.r}`));
+  wl(`${A.dim}  ${'─'.repeat(isMobile ? 30 : 50)}${A.r}`);
+  cmds.forEach(([c, d]) => wl(`  ${A.green}${c.padEnd(pad)}${A.r}${A.dim}${d}${A.r}`));
   wl('');
-  wl(`${A.dim}  Full features (wallet, trading, AI, mail):${A.r}`);
-  wl(`  ${A.gold}npm i -g @darksol/terminal${A.r}`);
-  wl('');
+  if (!isMobile) {
+    wl(`${A.dim}  Full features (wallet, trading, AI, mail):${A.r}`);
+    wl(`  ${A.gold}npm i -g @darksol/terminal${A.r}`);
+    wl('');
+  }
 }
 
 function showAbout() {
