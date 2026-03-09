@@ -16,8 +16,8 @@ const A = {
 
 const PROMPT = `${A.gold}❯${A.r} `;
 const COMMANDS = [
-  'price','watch','gas','market','oracle','casino','facilitator',
-  'mail','wallet','config','help','clear','banner','install','about','exit',
+  'ai','price','watch','gas','market','oracle','casino','facilitator',
+  'mail','wallet','send','receive','config','help','clear','banner','install','about','exit',
 ];
 
 let term, currentLine = '', history = [], histIdx = -1;
